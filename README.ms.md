@@ -19,7 +19,7 @@ Sertakan satu fail CSS dan satu fail JS untuk mendapatkan **13 komponen interakt
 
 1. **Modal / Dialog** (`data-teeny-open`, `data-teeny-modal`, `data-teeny-close`)
 2. **Tabs** (`data-teeny-tabs`, `data-teeny-tab`, `data-teeny-panel`)
-3. **Toast / Notification** (`data-teeny-toast`, `TeenyKit.toast()`)
+3. **Toast / Notification** (`data-teeny-toast`, `teenykit.toast()`)
 4. **Lightbox / Image Viewer** (`data-teeny-lightbox`)
 5. **Accordion / Disclosure** (`data-teeny-accordion`, `data-teeny-single`)
 6. **Copy-to-Clipboard** (`data-teeny-copy`, `data-teeny-copy-target`)

@@ -617,5 +617,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
   else init();
 
-  window.TeenyKit = { init, openModal, closeModal, openDrawer, closeDrawer, toast, closeLightbox };
+  window.teenykit = window.TeenyKit = { init, openModal, closeModal, openDrawer, closeDrawer, toast, closeLightbox };
 })();

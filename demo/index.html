@@ -337,8 +337,8 @@
             </div>
             <div data-teeny-panel="cdn-js" hidden>
               <pre>// Trigger notifications or modals from custom scripts
-TeenyKit.toast('Page published!', { type: 'success' });
-TeenyKit.openModal('subscribe-modal');</pre>
+teenykit.toast('Page published!', { type: 'success' });
+teenykit.openModal('subscribe-modal');</pre>
             </div>
           </div>
         </div>
@@ -498,7 +498,7 @@ TeenyKit.openModal('subscribe-modal');</pre>
 &lt;/button&gt;
 
 &lt;script&gt;
-  TeenyKit.toast('Hello!', { type: 'info' });
+  teenykit.toast('Hello!', { type: 'info' });
 &lt;/script&gt;</pre>
               </div>
             </div>
@@ -545,7 +545,7 @@ TeenyKit.openModal('subscribe-modal');</pre>
                 <div class="panel-label"><span>Live Preview</span><span>Single-Open + Copy</span></div>
                 <div data-teeny-accordion data-teeny-single style="margin-bottom:0.85rem;">
                   <button type="button" data-teeny-accordion-trigger aria-expanded="true">Does it work with dynamic HTML?</button>
-                  <div data-teeny-accordion-panel>Yes. Event delegation handles clicks automatically, and <code>TeenyKit.init()</code> wires ARIA on new containers.</div>
+                  <div data-teeny-accordion-panel>Yes. Event delegation handles clicks automatically, and <code>teenykit.init()</code> wires ARIA on new containers.</div>
                   <button type="button" data-teeny-accordion-trigger>Can I use it without TeenyCMS?</button>
                   <div data-teeny-accordion-panel hidden>Absolutely. It works in Hugo, Eleventy, Bludit, Astro, or any plain HTML file.</div>
                 </div>
@@ -813,7 +813,7 @@ TeenyKit.openModal('subscribe-modal');</pre>
     // Showcase page controls
 
     document.getElementById('js-toast-btn').addEventListener('click', () => {
-      TeenyKit.toast('Triggered via TeenyKit.toast()', { type: 'info' });
+      teenykit.toast('Triggered via teenykit.toast()', { type: 'info' });
     });
 
     document.getElementById('inject-dynamic-btn').addEventListener('click', () => {
@@ -823,8 +823,8 @@ TeenyKit.openModal('subscribe-modal');</pre>
 
     document.getElementById('modal-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      TeenyKit.closeModal();
-      TeenyKit.toast('Subscribed successfully!', { type: 'success' });
+      teenykit.closeModal();
+      teenykit.toast('Subscribed successfully!', { type: 'success' });
       e.target.reset();
     });
 
