@@ -4,17 +4,6 @@
 
 Drop in one CSS file and one JS file to get **13 accessible interactive components** with zero bundler, zero framework, and zero build step.
 
----
-
-## How to Use TeenyKit
-
-### Option 1: Via CDN (jsDelivr — Recommended)
-
-Add these two lines inside the `<head>` of your HTML file or TeenyCMS layout:
-
-```html
-<link rel="stylesheet" href="[https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.css](https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.css)">
-<script src="[https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.js](https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.js)" defer></script>
 
 ---
 
@@ -25,11 +14,46 @@ Add these two lines inside the `<head>` of your HTML file or TeenyCMS layout:
 - **Event Delegation**: Listeners are bound to `document`, so dynamically injected HTML works without re-initialization.
 - **Low-Specificity CSS**: Uses `:where()` selectors so your TeenyCMS theme or custom stylesheet overrides defaults cleanly without `!important`.
 
-## Quick Start
+## How to Use TeenyKit
+
+### Option 1: Via CDN (jsDelivr — Recommended)
+
+Add these two lines inside the `<head>` of your HTML file or TeenyCMS layout:
 
 ```html
-<link rel="stylesheet" href="dist/teenykit.min.css">
-<script src="dist/teenykit.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.css">
+<script src="https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.js" defer></script>
+```
+
+### Option 2: Self-Host
+
+Download `dist/teenykit.min.css` and `dist/teenykit.min.js` from this repository, place them in your project's assets folder, and link them locally:
+
+```html
+<link rel="stylesheet" href="/assets/teenykit.min.css">
+<script src="/assets/teenykit.min.js" defer></script>
+```
+
+### Start Building with `data-teeny-*` Attributes
+
+No JavaScript initialization is required. Add `data-teeny-*` attributes directly to your HTML elements:
+
+```html
+<!-- Accessible Modal -->
+<button data-teeny-open="hello-modal">Open Modal</button>
+
+<div id="hello-modal" data-teeny-modal hidden>
+  <div data-teeny-modal-content>
+    <h2>Hello from TeenyKit</h2>
+    <p>Press Escape or click Close to dismiss.</p>
+    <button data-teeny-close>Close</button>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<button data-teeny-toast="Saved successfully!" data-teeny-type="success">
+  Show Toast
+</button>
 ```
 
 Open `demo/index.html` directly in any browser (`file://`) to explore all 13 components.
