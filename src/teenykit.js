@@ -1,5 +1,5 @@
 /*!
- * TeenyKit v1.1.0 — Zero-Dependency Vanilla JS UI Kit for TeenyCMS & Static Sites
+ * TeenyKit v1.0.0 — Zero-Dependency Vanilla JS UI Kit for TeenyCMS & Static Sites
  * Declarative data-teeny-* components with built-in a11y & event delegation.
  * License: Apache-2.0
  */
