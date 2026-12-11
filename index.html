@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeenyKit — Zero-Dependency Vanilla JS UI Kit (&lt;10KB)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================================================
+       TeenyKit v1.1.0 Core Styles (:where() low-specificity)
+       ======================================================================== */
+    :root {
+      --teeny-bg: #ffffff;
+      --teeny-fg: #111111;
+      --teeny-muted: #4b5563;
+      --teeny-border: #111111;
+      --teeny-accent: #ff6b35;
+      --teeny-accent-fg: #111111;
+      --teeny-surface: #fffbeb;
+      --teeny-backdrop: rgba(17, 17, 17, 0.72);
+      --teeny-radius: 0px;
+      --teeny-shadow: 5px 5px 0 #111111;
+      --teeny-z-base: 1000;
+      --teeny-duration: 0ms;
+      --teeny-success: #16a34a;
+      --teeny-error: #dc2626;
+      --teeny-info: #0284c7;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root { --teeny-duration: 0ms; }
+    }
+
+    :where([data-teeny-modal]) {
+      position: fixed; inset: 0; z-index: var(--teeny-z-base);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem; background: var(--teeny-backdrop);
+      opacity: 0; transition: opacity var(--teeny-duration) ease;
+    }
+    :where([data-teeny-modal][hidden]) { display: none; }
+    :where([data-teeny-modal][data-teeny-open-state="true"]) { opacity: 1; }
+    :where([data-teeny-modal-content]) {
+      position: relative; width: 100%; max-width: 30rem;
+      max-height: calc(100vh - 2rem); overflow-y: auto;
+      background: var(--teeny-bg); color: var(--teeny-fg);
+      border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius);
+      box-shadow: var(--teeny-shadow); padding: 1.5rem;
+      transform: translateY(8px) scale(0.98);
+      transition: transform var(--teeny-duration) ease;
+    }
+    :where([data-teeny-modal][data-teeny-open-state="true"] [data-teeny-modal-content]) {
+      transform: translateY(0) scale(1);
+    }
+    :where([data-teeny-modal-content]:focus) { outline: none; }
+
+    :where([data-teeny-tabs]) { display: block; color: var(--teeny-fg); }
+    :where([data-teeny-tablist]) {
+      display: flex; flex-wrap: wrap; gap: 0.25rem;
+      border-bottom: 1px solid var(--teeny-border); margin-bottom: 1rem;
+    }
+    :where([data-teeny-tab]) {
+      appearance: none; background: transparent; color: var(--teeny-muted);
+      border: none; border-bottom: 2px solid transparent;
+      padding: 0.55rem 0.95rem; font: inherit; font-weight: 600; cursor: pointer;
+      border-radius: var(--teeny-radius) var(--teeny-radius) 0 0;
+      transition: color var(--teeny-duration) ease, border-color var(--teeny-duration) ease, background var(--teeny-duration) ease;
+    }
+    :where([data-teeny-tab]:hover) { color: var(--teeny-fg); background: var(--teeny-surface); }
+    :where([data-teeny-tab][aria-selected="true"]) {
+      color: var(--teeny-accent); border-bottom-color: var(--teeny-accent);
+    }
+    :where([data-teeny-tab]:focus-visible) { outline: 2px solid var(--teeny-accent); outline-offset: -2px; }
+    :where([data-teeny-panel]) { padding: 0.25rem 0; }
+    :where([data-teeny-panel][hidden]) { display: none; }
+
+    :where(.teeny-toast-stack) {
+      position: fixed; right: 1rem; bottom: 1rem; z-index: calc(var(--teeny-z-base) + 20);
+      display: flex; flex-direction: column; gap: 0.5rem;
+      max-width: min(24rem, calc(100vw - 2rem)); pointer-events: none;
+    }
+    :where(.teeny-toast) {
+      pointer-events: auto; display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 0.75rem; padding: 0.8rem 1rem;
+      background: var(--teeny-bg); color: var(--teeny-fg);
+      border: 1px solid var(--teeny-border); border-left: 4px solid var(--teeny-info);
+      border-radius: var(--teeny-radius); box-shadow: var(--teeny-shadow);
+      font-size: 0.92rem; line-height: 1.4; opacity: 0; transform: translateY(8px);
+      transition: opacity var(--teeny-duration) ease, transform var(--teeny-duration) ease;
+    }
+    :where(.teeny-toast[data-teeny-visible="true"]) { opacity: 1; transform: translateY(0); }
+    :where(.teeny-toast[data-teeny-type="success"]) { border-left-color: var(--teeny-success); }
+    :where(.teeny-toast[data-teeny-type="error"]) { border-left-color: var(--teeny-error); }
+    :where(.teeny-toast[data-teeny-type="info"]) { border-left-color: var(--teeny-info); }
+    :where(.teeny-toast-close) {
+      appearance: none; background: transparent; border: none; color: var(--teeny-muted);
+      cursor: pointer; padding: 0 0.2rem; font-size: 1.1rem; line-height: 1;
+      border-radius: var(--teeny-radius);
+    }
+    :where(.teeny-toast-close:hover), :where(.teeny-toast-close:focus-visible) { color: var(--teeny-fg); }
+    :where(.teeny-toast-close:focus-visible) { outline: 2px solid var(--teeny-accent); }
+
+    :where([data-teeny-lightbox]) { cursor: zoom-in; }
+    :where(.teeny-lightbox) {
+      position: fixed; inset: 0; z-index: calc(var(--teeny-z-base) + 10);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1.5rem; background: var(--teeny-backdrop);
+      opacity: 0; transition: opacity var(--teeny-duration) ease;
+    }
+    :where(.teeny-lightbox[hidden]) { display: none; }
+    :where(.teeny-lightbox[data-teeny-open-state="true"]) { opacity: 1; }
+    :where(.teeny-lightbox-stage) {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      max-width: 92vw; max-height: 82vh;
+    }
+    :where(.teeny-lightbox-img) {
+      display: block; max-width: 100%; max-height: 82vh; object-fit: contain;
+      border-radius: var(--teeny-radius); box-shadow: var(--teeny-shadow); background: var(--teeny-bg);
+    }
+    :where(.teeny-lightbox-caption) {
+      margin-top: 0.75rem; padding: 0.35rem 0.75rem; background: var(--teeny-bg);
+      color: var(--teeny-fg); border: 1px solid var(--teeny-border);
+      border-radius: var(--teeny-radius); font-size: 0.9rem; text-align: center; max-width: 80vw;
+    }
+    :where(.teeny-lightbox-caption:empty) { display: none; }
+    :where(.teeny-lightbox-btn) {
+      position: fixed; display: inline-flex; align-items: center; justify-content: center;
+      width: 2.5rem; height: 2.5rem; background: var(--teeny-bg); color: var(--teeny-fg);
+      border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius);
+      box-shadow: var(--teeny-shadow); cursor: pointer; font-size: 1.25rem; line-height: 1;
+    }
+    :where(.teeny-lightbox-btn:hover) { background: var(--teeny-accent); color: var(--teeny-accent-fg); }
+    :where(.teeny-lightbox-btn:focus-visible) { outline: 2px solid var(--teeny-accent); outline-offset: 2px; }
+    :where(.teeny-lightbox-close) { top: 1rem; right: 1rem; }
+    :where(.teeny-lightbox-prev) { left: 1rem; top: 50%; transform: translateY(-50%); }
+    :where(.teeny-lightbox-next) { right: 1rem; top: 50%; transform: translateY(-50%); }
+
+    :where([data-teeny-accordion]) {
+      border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius); overflow: hidden;
+    }
+    :where([data-teeny-accordion-trigger]) {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 0.85rem 1rem; background: var(--teeny-bg); color: var(--teeny-fg);
+      border: none; border-top: 1px solid var(--teeny-border); font: inherit;
+      font-weight: 600; text-align: left; cursor: pointer;
+    }
+    :where([data-teeny-accordion] > [data-teeny-accordion-trigger]:first-child) { border-top: none; }
+    :where([data-teeny-accordion-trigger]:hover) { background: var(--teeny-surface); }
+    :where([data-teeny-accordion-trigger]:focus-visible) { outline: 2px solid var(--teeny-accent); outline-offset: -2px; }
+    :where([data-teeny-accordion-trigger]::after) { content: "+"; font-size: 1.1em; color: var(--teeny-muted); margin-left: 0.75rem; }
+    :where([data-teeny-accordion-trigger][aria-expanded="true"]::after) { content: "\2212"; }
+    :where([data-teeny-accordion-panel]) {
+      padding: 0.75rem 1rem 1rem; background: var(--teeny-bg); color: var(--teeny-fg);
+      border-top: 1px solid var(--teeny-border);
+    }
+    :where([data-teeny-accordion-panel][hidden]) { display: none; }
+
+/* ==========================================================================
+   6. Drawer / Slide-Over
+   ========================================================================== */
+:where([data-teeny-drawer]) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--teeny-z-base);
+  display: flex;
+  justify-content: flex-end;
+  background: var(--teeny-backdrop);
+  opacity: 0;
+  transition: opacity var(--teeny-duration) ease;
+}
+
+:where([data-teeny-drawer="left"]) {
+  justify-content: flex-start;
+}
+
+:where([data-teeny-drawer][hidden]) {
+  display: none;
+}
+
+:where([data-teeny-drawer][data-teeny-open-state="true"]) {
+  opacity: 1;
+}
+
+:where([data-teeny-drawer-panel]) {
+  width: min(22rem, 88vw);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--teeny-bg);
+  color: var(--teeny-fg);
+  border-left: 1px solid var(--teeny-border);
+  box-shadow: var(--teeny-shadow);
+  padding: 1.5rem;
+  transform: translateX(100%);
+  transition: transform var(--teeny-duration) ease;
+}
+
+:where([data-teeny-drawer="left"] [data-teeny-drawer-panel]) {
+  border-left: none;
+  border-right: 1px solid var(--teeny-border);
+  transform: translateX(-100%);
+}
+
+:where([data-teeny-drawer][data-teeny-open-state="true"] [data-teeny-drawer-panel]) {
+  transform: translateX(0);
+}
+
+:where([data-teeny-drawer-panel]:focus) {
+  outline: none;
+}
+
+/* ==========================================================================
+   7. Dropdown / Action Menu
+   ========================================================================== */
+:where([data-teeny-dropdown]) {
+  position: relative;
+  display: inline-block;
+}
+
+:where([data-teeny-dropdown-menu]) {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: calc(var(--teeny-z-base) + 5);
+  min-width: 12rem;
+  padding: 0.35rem;
+  background: var(--teeny-bg);
+  color: var(--teeny-fg);
+  border: 1px solid var(--teeny-border);
+  border-radius: var(--teeny-radius);
+  box-shadow: var(--teeny-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+:where([data-teeny-dropdown-menu][data-teeny-align="right"]) {
+  left: auto;
+  right: 0;
+}
+
+:where([data-teeny-dropdown-menu][hidden]) {
+  display: none;
+}
+
+:where([data-teeny-dropdown-menu] > :is(a, button)) {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.7rem;
+  background: transparent;
+  color: var(--teeny-fg);
+  border: none;
+  border-radius: calc(var(--teeny-radius) - 2px);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:where([data-teeny-dropdown-menu] > :is(a, button):hover),
+:where([data-teeny-dropdown-menu] > :is(a, button):focus-visible) {
+  background: var(--teeny-surface);
+  color: var(--teeny-accent);
+  outline: none;
+}
+
+/* ==========================================================================
+   8. Tooltip
+   ========================================================================== */
+:where([data-teeny-tooltip]) {
+  position: relative;
+}
+
+:where([data-teeny-tooltip]::after) {
+  content: attr(data-teeny-tooltip);
+  position: absolute;
+  bottom: calc(100% + 0.45rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.55rem;
+  background: var(--teeny-fg);
+  color: var(--teeny-bg);
+  border-radius: var(--teeny-radius);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: calc(var(--teeny-z-base) + 15);
+  transition: opacity var(--teeny-duration) ease;
+}
+
+:where([data-teeny-tooltip][data-teeny-pos="bottom"]::after) {
+  bottom: auto;
+  top: calc(100% + 0.45rem);
+}
+
+:where([data-teeny-tooltip]:hover::after),
+:where([data-teeny-tooltip]:focus-visible::after) {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   9. Dismissible Alert / Banner
+   ========================================================================== */
+:where([data-teeny-alert]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--teeny-surface);
+  color: var(--teeny-fg);
+  border: 1px solid var(--teeny-border);
+  border-left: 4px solid var(--teeny-info);
+  border-radius: var(--teeny-radius);
+}
+
+:where([data-teeny-alert][data-teeny-type="success"]) { border-left-color: var(--teeny-success); }
+:where([data-teeny-alert][data-teeny-type="error"]) { border-left-color: var(--teeny-error); }
+:where([data-teeny-alert][hidden]) { display: none; }
+
+/* ==========================================================================
+   10. Reading Progress & Back-to-Top
+   ========================================================================== */
+:where([data-teeny-progress]) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: calc(var(--teeny-z-base) + 30);
+  background: var(--teeny-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+:where([data-teeny-top]) {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: calc(var(--teeny-z-base) + 15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--teeny-duration) ease;
+}
+
+:where([data-teeny-top][data-teeny-visible="true"]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+    /* ========================================================================
+       Landing Page Layout & Editorial Typography
+       ======================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--teeny-bg);
+      color: var(--teeny-fg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .brand-name {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+    code, pre, .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+    .card,
+    .btn,
+    .install-box,
+    .code-panel,
+    .preview-box,
+    .table-wrap,
+    .pill {
+      border-width: 2px;
+      box-shadow: 4px 4px 0 #111111;
+    }
+
+    .container {
+      max-width: 68rem;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--teeny-bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--teeny-border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; height: 4rem;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      text-decoration: none; color: var(--teeny-fg);
+    }
+    .brand-mark {
+      width: 1.85rem; height: 1.85rem; border-radius: var(--teeny-radius);
+      background: var(--teeny-accent); color: var(--teeny-accent-fg);
+      display: grid; place-items: center; font-weight: 700; font-size: 0.95rem;
+    }
+    .brand-name { font-size: 1.15rem; font-weight: 700; }
+    .nav-links {
+      display: none; gap: 1.35rem; align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none; color: var(--teeny-muted); font-size: 0.92rem; font-weight: 600;
+    }
+    .nav-links a:hover { color: var(--teeny-fg); }
+    @media (min-width: 768px) { .nav-links { display: flex; } }
+
+    .theme-pills {
+      display: inline-flex; padding: 0.2rem; gap: 0.2rem;
+      background: var(--teeny-surface); border: 1px solid var(--teeny-border);
+      border-radius: var(--teeny-radius);
+    }
+    .theme-btn {
+      appearance: none; border: none; background: transparent; color: var(--teeny-muted);
+      font: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.3rem 0.6rem;
+      border-radius: calc(var(--teeny-radius) - 2px); cursor: pointer;
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--teeny-accent); color: var(--teeny-accent-fg);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none; display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.45rem; padding: 0.6rem 1.05rem; font: inherit; font-size: 0.92rem;
+      font-weight: 600; text-decoration: none; cursor: pointer;
+      background: var(--teeny-surface); color: var(--teeny-fg);
+      border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius);
+      transition: border-color var(--teeny-duration) ease, transform var(--teeny-duration) ease;
+    }
+    .btn:hover { border-color: var(--teeny-accent); }
+    .btn:focus-visible { outline: 2px solid var(--teeny-accent); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--teeny-accent); color: var(--teeny-accent-fg); border-color: var(--teeny-accent);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.84rem; }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      border-bottom: 1px solid var(--teeny-border);
+      background: radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--teeny-accent) 10%, transparent), transparent 48%);
+    }
+    .hero-grid {
+      display: grid; gap: 2.5rem; align-items: center;
+    }
+    @media (min-width: 900px) {
+      .hero-grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.28rem 0.75rem; font-size: 0.8rem; font-weight: 600;
+      background: var(--teeny-surface); color: var(--teeny-fg);
+      border: 1px solid var(--teeny-border); border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+    .pill-dot {
+      width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--teeny-accent);
+    }
+    .hero h1 {
+      margin: 0 0 1rem; font-size: clamp(2.1rem, 4.5vw, 3.25rem); line-height: 1.08;
+    }
+    .hero p.sub {
+      margin: 0 0 1.65rem; font-size: 1.08rem; color: var(--teeny-muted); max-width: 36rem;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.75rem; }
+
+    .metrics {
+      display: flex; flex-wrap: wrap; gap: 1.75rem; padding-top: 0.5rem;
+    }
+    .metric strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 1.35rem; }
+    .metric span { font-size: 0.84rem; color: var(--teeny-muted); }
+
+    .install-box {
+      background: var(--teeny-surface); border: 1px solid var(--teeny-border);
+      border-radius: var(--teeny-radius); padding: 1.15rem; box-shadow: var(--teeny-shadow);
+    }
+    .install-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.75rem; font-size: 0.82rem; color: var(--teeny-muted); font-weight: 600;
+    }
+    pre {
+      margin: 0; padding: 0.9rem 1rem; background: var(--teeny-bg);
+      border: 1px solid var(--teeny-border); border-radius: calc(var(--teeny-radius) - 2px);
+      overflow-x: auto; font-size: 0.82rem; line-height: 1.55; color: var(--teeny-fg);
+    }
+
+    /* Sections */
+    section.block { padding: 4rem 0; border-bottom: 1px solid var(--teeny-border); }
+    .sec-eyebrow {
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--teeny-accent); margin-bottom: 0.4rem;
+    }
+    .sec-title { margin: 0 0 0.65rem; font-size: clamp(1.55rem, 3vw, 2.1rem); }
+    .sec-lead { margin: 0 0 2.25rem; color: var(--teeny-muted); max-width: 42rem; }
+
+    /* Advantages Grid */
+    .cards-3 {
+      display: grid; gap: 1.15rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .card {
+      padding: 1.35rem; background: var(--teeny-bg);
+      border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius);
+    }
+    .card-icon {
+      width: 2.15rem; height: 2.15rem; border-radius: var(--teeny-radius);
+      background: color-mix(in srgb, var(--teeny-accent) 14%, transparent);
+      color: var(--teeny-accent); display: grid; place-items: center;
+      font-weight: 700; margin-bottom: 0.85rem; font-size: 1rem;
+    }
+    .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--teeny-muted); font-size: 0.92rem; }
+
+    /* Playground Split */
+    .playground-split {
+      display: grid; gap: 1.25rem;
+    }
+    @media (min-width: 860px) {
+      .playground-split { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    .preview-box, .code-panel {
+      padding: 1.25rem; background: var(--teeny-surface);
+      border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius);
+    }
+    .panel-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--teeny-muted); margin-bottom: 0.85rem;
+    }
+
+    .gallery {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem;
+    }
+    .gallery-item {
+      display: block; border: 1px solid var(--teeny-border);
+      border-radius: var(--teeny-radius); overflow: hidden; background: var(--teeny-bg);
+    }
+    .gallery-item img { display: block; width: 100%; height: 92px; object-fit: cover; }
+
+    /* Form fields in modal */
+    .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; }
+    .field label { font-size: 0.88rem; font-weight: 600; }
+    .field input {
+      padding: 0.55rem 0.75rem; font: inherit; background: var(--teeny-bg);
+      color: var(--teeny-fg); border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius);
+    }
+    .field input:focus-visible { outline: 2px solid var(--teeny-accent); outline-offset: 1px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--teeny-border); border-radius: var(--teeny-radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left; }
+    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--teeny-border); }
+    th { background: var(--teeny-surface); font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--teeny-muted); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Token Customizer */
+    .token-controls { display: grid; gap: 1rem; margin-bottom: 1rem; }
+    .token-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.9rem; font-weight: 600; }
+
+    /* Footer */
+    footer {
+      padding: 2.5rem 0; color: var(--teeny-muted); font-size: 0.9rem;
+    }
+    .foot-inner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center;
+    }
+    .foot-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    .foot-links a { color: var(--teeny-muted); text-decoration: none; font-weight: 600; }
+    .foot-links a:hover { color: var(--teeny-fg); }
+  </style>
+</head>
+<body>
+  <div data-teeny-progress></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">TK</span>
+        <span class="brand-name">TeenyKit</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#why">Why TeenyKit</a>
+        <a href="#components">Components</a>
+        <a href="#usage">How to Use</a>
+        <a href="#theming">Theming</a>
+      </nav>
+
+      <a href="#components" class="btn btn-sm btn-primary">Explore Components</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="pill-dot" aria-hidden="true"></span>
+            v1.1.0 &middot; Apache-2.0 &middot; Built for TeenyCMS
+          </div>
+          <h1>Tiny footprint. Zero dependencies. Accessible by default.</h1>
+          <p class="sub">
+            A featherweight Vanilla JS &amp; CSS UI kit under 10KB gzipped. Drop one stylesheet and one script into TeenyCMS, Hugo, Eleventy, or plain HTML to unlock modals, tabs, toasts, lightboxes, accordions, and clipboard copy.
+          </p>
+          <div class="hero-actions">
+            <a href="#components" class="btn btn-primary">Try Live Components</a>
+            <a href="#usage" class="btn">Read Quick Start</a>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <strong>7.40 KB</strong>
+              <span>JS + CSS gzipped</span>
+            </div>
+            <div class="metric">
+              <strong>0</strong>
+              <span>External dependencies</span>
+            </div>
+            <div class="metric">
+              <strong>13</strong>
+              <span>Accessible components</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="install-box">
+          <div class="install-head">
+            <span>Drop into &lt;head&gt; — no bundler needed</span>
+            <button type="button" class="btn btn-sm" data-teeny-copy-target="#hero-cdn" data-teeny-copied="Copied!">Copy</button>
+          </div>
+          <div data-teeny-tabs>
+            <div data-teeny-tablist>
+              <button type="button" data-teeny-tab="cdn-html">HTML</button>
+              <button type="button" data-teeny-tab="cdn-teenycms">TeenyCMS</button>
+              <button type="button" data-teeny-tab="cdn-js">JS API</button>
+            </div>
+            <div data-teeny-panel="cdn-html">
+              <pre id="hero-cdn">&lt;link rel="stylesheet" href="dist/teenykit.min.css"&gt;
+&lt;script src="dist/teenykit.min.js" defer&gt;&lt;/script&gt;</pre>
+            </div>
+            <div data-teeny-panel="cdn-teenycms" hidden>
+              <pre>&lt;!-- In your TeenyCMS theme layout --&gt;
+&lt;link rel="stylesheet" href="/assets/teenykit.min.css"&gt;
+&lt;script src="/assets/teenykit.min.js" defer&gt;&lt;/script&gt;</pre>
+            </div>
+            <div data-teeny-panel="cdn-js" hidden>
+              <pre>// Trigger notifications or modals from custom scripts
+teenykit.toast('Page published!', { type: 'success' });
+teenykit.openModal('subscribe-modal');</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why TeenyKit -->
+    <section id="why" class="block">
+      <div class="container">
+        <div class="sec-eyebrow">Why TeenyKit</div>
+        <h2 class="sec-title">Everything static sites need, nothing they don't.</h2>
+        <p class="sec-lead">
+          Modern UI libraries often ship megabytes of runtime overhead and require Node toolchains. TeenyKit stays true to flat-file and static publishing.
+        </p>
+
+        <div class="cards-3">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⚡</div>
+            <h3>7.40 KB Gzipped Total</h3>
+            <p>Both minified CSS and JS combined weigh less than a single thumbnail image—keeping Core Web Vitals green.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">&lt;/&gt;</div>
+            <h3>Declarative Zero-JS</h3>
+            <p>Wire up modals, tabs, toasts, and lightboxes using clean <code>data-teeny-*</code> HTML attributes without writing JavaScript.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">♿</div>
+            <h3>Automatic ARIA &amp; Focus</h3>
+            <p>Generates missing IDs, links <code>aria-controls</code> and <code>aria-labelledby</code>, traps modal focus, and restores focus on close.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🎯</div>
+            <h3>Document Event Delegation</h3>
+            <p>Listeners live on <code>document</code>, so content loaded dynamically via fetch or partial swaps works out of the box.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">:w()</div>
+            <h3>Low-Specificity <code>:where()</code></h3>
+            <p>Every selector is wrapped in <code>:where()</code> so your TeenyCMS theme styles override defaults without <code>!important</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🌓</div>
+            <h3>Theming &amp; Reduced Motion</h3>
+            <p>Controlled by <code>--teeny-*</code> CSS variables with built-in dark mode and <code>prefers-reduced-motion</code> support.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Component Explorer -->
+    <section id="components" class="block">
+      <div class="container">
+        <div class="sec-eyebrow">Interactive Playground</div>
+        <h2 class="sec-title">Test every component live.</h2>
+        <p class="sec-lead">
+          This entire playground is powered by TeenyKit itself. Switch tabs with your mouse or arrow keys, open the modal, or inspect the gallery.
+        </p>
+
+        <div data-teeny-tabs>
+          <div data-teeny-tablist>
+            <button type="button" data-teeny-tab="comp-modal">Modal</button>
+            <button type="button" data-teeny-tab="comp-tabs">Tabs</button>
+            <button type="button" data-teeny-tab="comp-toast">Toast</button>
+            <button type="button" data-teeny-tab="comp-lightbox">Lightbox</button>
+            <button type="button" data-teeny-tab="comp-accordion">Accordion &amp; Copy</button>
+            <button type="button" data-teeny-tab="comp-drawer">Drawer &amp; Dropdown</button>
+            <button type="button" data-teeny-tab="comp-utils">Alert, Filter &amp; Counter</button>
+          </div>
+
+          <!-- Modal Panel -->
+          <div data-teeny-panel="comp-modal">
+            <div class="playground-split">
+              <div class="preview-box">
+                <div class="panel-label"><span>Live Preview</span><span>Focus Trap + Esc</span></div>
+                <p style="margin-top:0;color:var(--teeny-muted);font-size:0.92rem;">
+                  Opens an accessible dialog, locks background scroll with scrollbar compensation, and returns focus on close.
+                </p>
+                <button type="button" class="btn btn-primary" data-teeny-open="demo-modal">Open Subscribe Modal</button>
+              </div>
+              <div class="code-panel">
+                <div class="panel-label">
+                  <span>HTML Markup</span>
+                  <button type="button" class="btn btn-sm" data-teeny-copy-target="#code-modal" data-teeny-copied="Copied!">Copy</button>
+                </div>
+                <pre id="code-modal">&lt;button data-teeny-open="newsletter"&gt;Open&lt;/button&gt;
+
+&lt;div id="newsletter" data-teeny-modal hidden&gt;
+  &lt;div data-teeny-modal-content&gt;
+    &lt;h2&gt;Subscribe&lt;/h2&gt;
+    &lt;p&gt;Get static web updates.&lt;/p&gt;
+    &lt;button data-teeny-close&gt;Close&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs Panel -->
+          <div data-teeny-panel="comp-tabs" hidden>
+            <div class="playground-split">
+              <div class="preview-box">
+                <div class="panel-label"><span>Live Preview</span><span>Arrow Keys + Home/End</span></div>
+                <div data-teeny-tabs>
+                  <div data-teeny-tablist>
+                    <button type="button" data-teeny-tab="nested-1">Overview</button>
+                    <button type="button" data-teeny-tab="nested-2">Hash Sync</button>
+                    <button type="button" data-teeny-tab="nested-3">ARIA</button>
+                  </div>
+                  <div data-teeny-panel="nested-1">Roving <code>tabindex</code> keeps keyboard navigation crisp and predictable.</div>
+                  <div data-teeny-panel="nested-2" hidden>Add <code>data-teeny-tabs="hash"</code> to sync active tabs with the URL hash.</div>
+                  <div data-teeny-panel="nested-3" hidden>Automatically sets <code>role="tablist"</code>, <code>role="tab"</code>, and <code>aria-selected</code>.</div>
+                </div>
+              </div>
+              <div class="code-panel">
+                <div class="panel-label">
+                  <span>HTML Markup</span>
+                  <button type="button" class="btn btn-sm" data-teeny-copy-target="#code-tabs" data-teeny-copied="Copied!">Copy</button>
+                </div>
+                <pre id="code-tabs">&lt;div data-teeny-tabs="hash"&gt;
+  &lt;div data-teeny-tablist&gt;
+    &lt;button data-teeny-tab="one"&gt;One&lt;/button&gt;
+    &lt;button data-teeny-tab="two"&gt;Two&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div data-teeny-panel="one"&gt;First panel&lt;/div&gt;
+  &lt;div data-teeny-panel="two" hidden&gt;Second panel&lt;/div&gt;
+&lt;/div&gt;</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast Panel -->
+          <div data-teeny-panel="comp-toast" hidden>
+            <div class="playground-split">
+              <div class="preview-box">
+                <div class="panel-label"><span>Live Preview</span><span>Pause on Hover</span></div>
+                <p style="margin-top:0;color:var(--teeny-muted);font-size:0.92rem;">
+                  Uses <code>aria-live="polite"</code> (or <code>assertive</code> for errors) and stacks cleanly in the corner.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                  <button type="button" class="btn" data-teeny-toast="Saved to TeenyCMS!" data-teeny-type="success">Success</button>
+                  <button type="button" class="btn" data-teeny-toast="Connection failed." data-teeny-type="error">Error</button>
+                  <button type="button" class="btn" data-teeny-toast="Hover to pause timer." data-teeny-type="info">Info</button>
+                  <button type="button" class="btn btn-primary" id="js-toast-btn">JS API Toast</button>
+                </div>
+              </div>
+              <div class="code-panel">
+                <div class="panel-label">
+                  <span>HTML &amp; JS</span>
+                  <button type="button" class="btn btn-sm" data-teeny-copy-target="#code-toast" data-teeny-copied="Copied!">Copy</button>
+                </div>
+                <pre id="code-toast">&lt;button
+  data-teeny-toast="Saved!"
+  data-teeny-type="success"
+  data-teeny-duration="3500"&gt;
+  Save
+&lt;/button&gt;
+
+&lt;script&gt;
+  teenykit.toast('Hello!', { type: 'info' });
+&lt;/script&gt;</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lightbox Panel -->
+          <div data-teeny-panel="comp-lightbox" hidden>
+            <div class="playground-split">
+              <div class="preview-box">
+                <div class="panel-label"><span>Live Preview</span><span>Preload + Arrow Keys</span></div>
+                <div class="gallery">
+                  <a class="gallery-item" data-teeny-lightbox="demo-gal" data-caption="Sunset Geometry — 01"
+                     href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%230f172a'/><circle cx='280' cy='250' r='130' fill='%2314b8a6'/><rect x='430' y='130' width='220' height='220' fill='%23f59e0b' rx='20'/></svg>">
+                    <img alt="Sunset Geometry" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'><rect width='400' height='250' fill='%230f172a'/><circle cx='140' cy='125' r='65' fill='%2314b8a6'/><rect x='215' y='65' width='110' height='110' fill='%23f59e0b' rx='10'/></svg>">
+                  </a>
+                  <a class="gallery-item" data-teeny-lightbox="demo-gal" data-caption="Emerald Horizon — 02"
+                     href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%23064e3b'/><polygon points='400,70 680,420 120,420' fill='%2334d399'/><circle cx='400' cy='290' r='65' fill='%23fef08a'/></svg>">
+                    <img alt="Emerald Horizon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'><rect width='400' height='250' fill='%23064e3b'/><polygon points='200,35 340,210 60,210' fill='%2334d399'/><circle cx='200' cy='145' r='32' fill='%23fef08a'/></svg>">
+                  </a>
+                  <a class="gallery-item" data-teeny-lightbox="demo-gal" data-caption="Orbital Ring — 03"
+                     href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%231e293b'/><circle cx='400' cy='250' r='155' fill='none' stroke='%23f8fafc' stroke-width='18'/><circle cx='400' cy='250' r='55' fill='%2338bdf8'/></svg>">
+                    <img alt="Orbital Ring" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'><rect width='400' height='250' fill='%231e293b'/><circle cx='200' cy='125' r='78' fill='none' stroke='%23f8fafc' stroke-width='9'/><circle cx='200' cy='125' r='28' fill='%2338bdf8'/></svg>">
+                  </a>
+                </div>
+              </div>
+              <div class="code-panel">
+                <div class="panel-label">
+                  <span>HTML Markup</span>
+                  <button type="button" class="btn btn-sm" data-teeny-copy-target="#code-lb" data-teeny-copied="Copied!">Copy</button>
+                </div>
+                <pre id="code-lb">&lt;a href="full.jpg"
+   data-teeny-lightbox="gallery"
+   data-caption="Photo title"&gt;
+  &lt;img src="thumb.jpg" alt="Photo title"&gt;
+&lt;/a&gt;</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accordion & Copy Panel -->
+          <div data-teeny-panel="comp-accordion" hidden>
+            <div class="playground-split">
+              <div class="preview-box">
+                <div class="panel-label"><span>Live Preview</span><span>Single-Open + Copy</span></div>
+                <div data-teeny-accordion data-teeny-single style="margin-bottom:0.85rem;">
+                  <button type="button" data-teeny-accordion-trigger aria-expanded="true">Does it work with dynamic HTML?</button>
+                  <div data-teeny-accordion-panel>Yes. Event delegation handles clicks automatically, and <code>teenykit.init()</code> wires ARIA on new containers.</div>
+                  <button type="button" data-teeny-accordion-trigger>Can I use it without TeenyCMS?</button>
+                  <div data-teeny-accordion-panel hidden>Absolutely. It works in Hugo, Eleventy, Bludit, Astro, or any plain HTML file.</div>
+                </div>
+                <button type="button" class="btn btn-sm" id="inject-dynamic-btn">Inject Dynamic Toast Button</button>
+                <span id="dynamic-target" style="margin-left:0.5rem;"></span>
+              </div>
+              <div class="code-panel">
+                <div class="panel-label">
+                  <span>HTML Markup</span>
+                  <button type="button" class="btn btn-sm" data-teeny-copy-target="#code-acc" data-teeny-copied="Copied!">Copy</button>
+                </div>
+                <pre id="code-acc">&lt;div data-teeny-accordion data-teeny-single&gt;
+  &lt;button data-teeny-accordion-trigger&gt;Question?&lt;/button&gt;
+  &lt;div data-teeny-accordion-panel hidden&gt;Answer.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;button data-teeny-copy="npm i teenykit" data-teeny-copied="Copied!"&gt;
+  Copy
+&lt;/button&gt;</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drawer & Dropdown Panel -->
+          <div data-teeny-panel="comp-drawer" hidden>
+            <div class="playground-split">
+              <div class="preview-box">
+                <div class="panel-label"><span>Live Preview</span><span>Focus Trap + Esc</span></div>
+                <p style="margin-top:0;color:var(--teeny-muted);font-size:0.92rem;">
+                  Slide-over drawer for mobile menus and accessible dropdown menus with arrow-key navigation.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+                  <button type="button" class="btn btn-primary" data-teeny-drawer-open="demo-drawer">Open Drawer</button>
+                  <div data-teeny-dropdown>
+                    <button type="button" class="btn" data-teeny-dropdown-trigger>Actions &#9662;</button>
+                    <div data-teeny-dropdown-menu hidden>
+                      <button type="button" data-teeny-toast="Shared link!" data-teeny-type="success">Share Page</button>
+                      <button type="button" data-teeny-toast="Exported JSON." data-teeny-type="info">Export JSON</button>
+                    </div>
+                  </div>
+                  <button type="button" class="btn" data-teeny-tooltip="Keyboard-accessible tooltip!">Tooltip</button>
+                </div>
+              </div>
+              <div class="code-panel">
+                <div class="panel-label">
+                  <span>HTML Markup</span>
+                  <button type="button" class="btn btn-sm" data-teeny-copy-target="#code-drawer" data-teeny-copied="Copied!">Copy</button>
+                </div>
+                <pre id="code-drawer">&lt;button data-teeny-drawer-open="nav"&gt;Menu&lt;/button&gt;
+&lt;div id="nav" data-teeny-drawer="right" hidden&gt;
+  &lt;div data-teeny-drawer-panel&gt;
+    &lt;button data-teeny-drawer-close&gt;Close&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;button data-teeny-tooltip="Helpful tip"&gt;Hover me&lt;/button&gt;</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert, Filter & Counter Panel -->
+          <div data-teeny-panel="comp-utils" hidden>
+            <div class="playground-split">
+              <div class="preview-box">
+                <div class="panel-label"><span>Live Preview</span><span>Zero-JS Utilities</span></div>
+                <div data-teeny-alert data-teeny-type="info" style="margin-bottom:0.85rem;">
+                  <span><strong>Notice:</strong> Dismissible alert banner.</span>
+                  <button type="button" class="btn btn-sm" data-teeny-dismiss>Dismiss</button>
+                </div>
+                <div class="field">
+                  <label for="pg-filter">Quick Filter (Ctrl/Cmd+K)</label>
+                  <input id="pg-filter" type="search" placeholder="Type to filter..." data-teeny-filter="#pg-list" data-teeny-filter-status="#pg-filter-count" data-teeny-shortcut="k">
+                  <small id="pg-filter-count" style="color:var(--teeny-muted);"></small>
+                </div>
+                <ul id="pg-list" style="margin:0 0 0.85rem;padding-left:1.2rem;font-size:0.9rem;">
+                  <li data-teeny-filter-item>Modal &amp; Drawer</li>
+                  <li data-teeny-filter-item>Tabs &amp; Accordion</li>
+                  <li data-teeny-filter-item>Toast &amp; Alert</li>
+                  <li data-teeny-filter-item>Lightbox &amp; Tooltip</li>
+                </ul>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="pg-count-in">Character Counter</label>
+                  <input id="pg-count-in" type="text" maxlength="60" placeholder="Type up to 60 chars..." data-teeny-count="#pg-count-out">
+                  <small id="pg-count-out" style="color:var(--teeny-muted);"></small>
+                </div>
+              </div>
+              <div class="code-panel">
+                <div class="panel-label">
+                  <span>HTML Markup</span>
+                  <button type="button" class="btn btn-sm" data-teeny-copy-target="#code-utils" data-teeny-copied="Copied!">Copy</button>
+                </div>
+                <pre id="code-utils">&lt;div data-teeny-alert data-teeny-persist="v1"&gt;
+  &lt;span&gt;Announcement&lt;/span&gt;
+  &lt;button data-teeny-dismiss&gt;Close&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;input data-teeny-filter="#items" data-teeny-shortcut="k"&gt;
+&lt;input maxlength="60" data-teeny-count="#chars"&gt;</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Use & Keyboard Guide -->
+    <section id="usage" class="block">
+      <div class="container">
+        <div class="sec-eyebrow">How to Use</div>
+        <h2 class="sec-title">From zero to interactive in three steps.</h2>
+        <p class="sec-lead">
+          No npm install, no Webpack, no Vite config required.
+        </p>
+
+        <div class="cards-3" style="margin-bottom:2rem;">
+          <div class="card">
+            <div class="card-icon">1</div>
+            <h3>Include the files</h3>
+            <p>Link <code>teenykit.min.css</code> in your <code>&lt;head&gt;</code> and <code>teenykit.min.js</code> with <code>defer</code>.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">2</div>
+            <h3>Add <code>data-teeny-*</code></h3>
+            <p>Annotate your HTML buttons, modals, tabs, and images with declarative attributes.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">3</div>
+            <h3>Tune your tokens</h3>
+            <p>Override any <code>--teeny-*</code> CSS variable to match your brand palette and border radius.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Key Attributes</th>
+                <th>Keyboard Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Modal</strong></td>
+                <td><code>data-teeny-open</code>, <code>data-teeny-modal</code>, <code>data-teeny-close</code></td>
+                <td><code>Tab</code> / <code>Shift+Tab</code> focus trap, <code>Escape</code> to close</td>
+              </tr>
+              <tr>
+                <td><strong>Tabs</strong></td>
+                <td><code>data-teeny-tabs</code>, <code>data-teeny-tab</code>, <code>data-teeny-panel</code></td>
+                <td><code>ArrowLeft</code>, <code>ArrowRight</code>, <code>Home</code>, <code>End</code></td>
+              </tr>
+              <tr>
+                <td><strong>Toast</strong></td>
+                <td><code>data-teeny-toast</code>, <code>data-teeny-type</code>, <code>data-teeny-duration</code></td>
+                <td>Pauses auto-dismiss on focus &amp; hover</td>
+              </tr>
+              <tr>
+                <td><strong>Lightbox</strong></td>
+                <td><code>data-teeny-lightbox</code>, <code>data-caption</code></td>
+                <td><code>ArrowLeft</code>, <code>ArrowRight</code>, <code>Escape</code>, <code>Tab</code></td>
+              </tr>
+              <tr>
+                <td><strong>Accordion</strong></td>
+                <td><code>data-teeny-accordion</code>, <code>data-teeny-accordion-trigger</code></td>
+                <td><code>ArrowUp</code>, <code>ArrowDown</code>, <code>Home</code>, <code>End</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Theme Token Customizer -->
+    <section id="theming" class="block">
+      <div class="container">
+        <div class="sec-eyebrow">Theming</div>
+        <h2 class="sec-title">One token set. Any aesthetic.</h2>
+        <p class="sec-lead">
+          Adjust the controls below to mutate TeenyKit's CSS custom properties across this entire page in real time.
+        </p>
+
+        <div class="playground-split">
+          <div class="preview-box">
+            <div class="token-controls">
+              <label class="token-row">
+                <span>Accent Color (<code>--teeny-accent</code>)</span>
+                <input type="color" id="tok-accent" value="#ff6b35">
+              </label>
+              <label class="token-row">
+                <span>Border Radius (<code>--teeny-radius</code>): <span id="tok-rad-val">0px</span></span>
+                <input type="range" id="tok-radius" min="0" max="20" value="0">
+              </label>
+              <label class="token-row">
+                <span>Transition (<code>--teeny-duration</code>): <span id="tok-dur-val">0ms</span></span>
+                <input type="range" id="tok-duration" min="0" max="400" step="20" value="0">
+              </label>
+            </div>
+            <button type="button" class="btn btn-sm" id="tok-reset">Reset Tokens</button>
+          </div>
+
+          <div class="code-panel">
+            <div class="panel-label">
+              <span>Generated CSS Variables</span>
+              <button type="button" class="btn btn-sm" data-teeny-copy-target="#tok-output" data-teeny-copied="Copied!">Copy</button>
+            </div>
+            <pre id="tok-output">:root {
+  --teeny-accent: #ff6b35;
+  --teeny-radius: 0px;
+  --teeny-duration: 0ms;
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Demo Modal -->
+  <div id="demo-modal" data-teeny-modal hidden>
+    <div data-teeny-modal-content>
+      <h3 style="margin-top:0">Subscribe to TeenyKit Updates</h3>
+      <p style="color:var(--teeny-muted);font-size:0.94rem;">
+        Press <code>Tab</code> to cycle focus inside this dialog, or press <code>Escape</code> to close and return focus to the button.
+      </p>
+      <form id="modal-form">
+        <div class="field">
+          <label for="sub-email">Email address</label>
+          <input id="sub-email" type="email" placeholder="you@teenycms.org" required>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Subscribe</button>
+          <button type="button" class="btn" data-teeny-close>Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Demo Drawer -->
+  <div id="demo-drawer" data-teeny-drawer="right" hidden>
+    <div data-teeny-drawer-panel>
+      <h3 style="margin-top:0">TeenyKit Drawer</h3>
+      <p style="color:var(--teeny-muted);font-size:0.94rem;">
+        Slide-over panel sharing Modal's focus trap, scroll lock, and Escape key handling.
+      </p>
+      <button type="button" class="btn" data-teeny-drawer-close>Close Drawer</button>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-sm" data-teeny-top aria-label="Back to top">&#8593; Top</button>
+
+  <footer>
+    <div class="container foot-inner">
+      <span><strong>TeenyKit v1.0.0</strong> &middot; Apache-2.0 License &middot; Companion to TeenyCMS</span>
+      <div class="foot-links">
+        <a href="#why">Features</a>
+        <a href="#components">Components</a>
+        <a href="#usage">Docs</a>
+        <a href="#theming">Tokens</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TeenyKit v1.1.0 Engine -->
+  <script>
+/*!
+ * TeenyKit v1.1.0 — Zero-Dependency Vanilla JS UI Kit for TeenyCMS & Static Sites
+ * Declarative data-teeny-* components with built-in a11y & event delegation.
+ * License: Apache-2.0
+ */
+(() => {
+  'use strict';
+
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  let uidCounter = 0;
+  const uid = (p = 'tk') => `${p}-${++uidCounter}`;
+
+  const state = {
+    activeOverlay: null,
+    overlayType: null,
+    lastFocus: null,
+    scrollLockCount: 0,
+    prevOverflow: '',
+    prevPaddingRight: '',
+    toastStack: null,
+    lightbox: null,
+    gallery: [],
+    galleryIndex: 0
+  };
+
+  /* --------------------------------------------------------------------------
+   * Helpers: Scroll Lock & Focus Trap
+   * -------------------------------------------------------------------------- */
+  const lockScroll = () => {
+    if (state.scrollLockCount === 0) {
+      const gap = window.innerWidth - document.documentElement.clientWidth;
+      state.prevOverflow = document.body.style.overflow;
+      state.prevPaddingRight = document.body.style.paddingRight;
+      if (gap > 0) {
+        const c = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
+        document.body.style.paddingRight = `${c + gap}px`;
+      }
+      document.body.style.overflow = 'hidden';
+    }
+    state.scrollLockCount++;
+  };
+
+  const unlockScroll = () => {
+    state.scrollLockCount = Math.max(0, state.scrollLockCount - 1);
+    if (state.scrollLockCount === 0) {
+      document.body.style.overflow = state.prevOverflow;
+      document.body.style.paddingRight = state.prevPaddingRight;
+    }
+  };
+
+  const getFocusable = (c) =>
+    Array.from(c.querySelectorAll(FOCUSABLE)).filter((el) => !el.hasAttribute('hidden') && el.offsetParent !== null);
+
+  const trapFocus = (e, c) => {
+    const items = getFocusable(c);
+    if (!items.length) { e.preventDefault(); c.focus(); return; }
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !c.contains(document.activeElement))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  };
+
+  const setExpanded = (attr, id, exp) => {
+    if (!id) return;
+    document.querySelectorAll(`[${attr}="${CSS.escape(id)}"]`).forEach((b) => b.setAttribute('aria-expanded', String(exp)));
+  };
+
+  /* --------------------------------------------------------------------------
+   * 1. Modal & 6. Drawer (Shared Overlay Engine)
+   * -------------------------------------------------------------------------- */
+  const openOverlay = (id, trigger, type) => {
+    const attr = type === 'drawer' ? 'data-teeny-drawer' : 'data-teeny-modal';
+    const contentSel = type === 'drawer' ? '[data-teeny-drawer-panel]' : '[data-teeny-modal-content]';
+    const openAttr = type === 'drawer' ? 'data-teeny-drawer-open' : 'data-teeny-open';
+    const el = document.getElementById(id);
+    if (!el || !el.hasAttribute(attr)) return;
+    if (state.activeOverlay && state.activeOverlay !== el) closeOverlay(false);
+
+    state.lastFocus = trigger || document.activeElement;
+    state.activeOverlay = el;
+    state.overlayType = type;
+    el.removeAttribute('hidden');
+    requestAnimationFrame(() => el.setAttribute('data-teeny-open-state', 'true'));
+    lockScroll();
+    setExpanded(openAttr, id, true);
+
+    const content = el.querySelector(contentSel) || el;
+    if (!content.hasAttribute('tabindex')) content.setAttribute('tabindex', '-1');
+    (getFocusable(content)[0] || content).focus();
+  };
+
+  const closeOverlay = (restore = true) => {
+    const el = state.activeOverlay;
+    if (!el) return;
+    const openAttr = state.overlayType === 'drawer' ? 'data-teeny-drawer-open' : 'data-teeny-open';
+    el.removeAttribute('data-teeny-open-state');
+    el.setAttribute('hidden', '');
+    setExpanded(openAttr, el.id, false);
+    unlockScroll();
+    state.activeOverlay = null;
+    state.overlayType = null;
+    if (restore && state.lastFocus && typeof state.lastFocus.focus === 'function') {
+      state.lastFocus.focus();
+      state.lastFocus = null;
+    }
+  };
+
+  const openModal = (id, trigger) => openOverlay(id, trigger, 'modal');
+  const closeModal = () => closeOverlay(true);
+  const openDrawer = (id, trigger) => openOverlay(id, trigger, 'drawer');
+  const closeDrawer = () => closeOverlay(true);
+
+  /* --------------------------------------------------------------------------
+   * 2. Tabs
+   * -------------------------------------------------------------------------- */
+  const activateTab = (tab, focusTab = false, updateHash = true) => {
+    const container = tab.closest('[data-teeny-tabs]');
+    if (!container) return;
+    const name = tab.getAttribute('data-teeny-tab');
+    container.querySelectorAll('[data-teeny-tab]').forEach((t) => {
+      if (t.closest('[data-teeny-tabs]') !== container) return;
+      const active = t === tab;
+      t.setAttribute('aria-selected', String(active));
+      t.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    container.querySelectorAll('[data-teeny-panel]').forEach((p) => {
+      if (p.closest('[data-teeny-tabs]') !== container) return;
+      if (p.getAttribute('data-teeny-panel') === name) p.removeAttribute('hidden');
+      else p.setAttribute('hidden', '');
+    });
+    if (focusTab) tab.focus();
+    const sync = container.getAttribute('data-teeny-tabs') === 'hash' || container.hasAttribute('data-teeny-sync-hash');
+    if (updateHash && sync && name && location.hash !== `#${name}`) {
+      history.replaceState(null, '', `#${name}`);
+    }
+  };
+
+  const syncTabsFromHash = () => {
+    const hash = location.hash.slice(1);
+    if (!hash) return;
+    document.querySelectorAll('[data-teeny-tabs]').forEach((c) => {
+      const sync = c.getAttribute('data-teeny-tabs') === 'hash' || c.hasAttribute('data-teeny-sync-hash');
+      if (!sync) return;
+      const match = c.querySelector(`[data-teeny-tab="${CSS.escape(hash)}"]`);
+      if (match) activateTab(match, false, false);
+    });
+  };
+
+  /* --------------------------------------------------------------------------
+   * 3. Toast / Notification
+   * -------------------------------------------------------------------------- */
+  const getToastStack = () => {
+    if (state.toastStack && document.body.contains(state.toastStack)) return state.toastStack;
+    const s = document.createElement('div');
+    s.className = 'teeny-toast-stack';
+    document.body.appendChild(s);
+    state.toastStack = s;
+    return s;
+  };
+
+  const toast = (message, opts = {}) => {
+    if (typeof opts === 'string') opts = { type: opts };
+    const type = opts.type || 'info';
+    const duration = Number.isFinite(Number(opts.duration)) ? Number(opts.duration) : 3500;
+    const stack = getToastStack();
+    const el = document.createElement('div');
+    el.className = 'teeny-toast';
+    el.setAttribute('data-teeny-type', type);
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    el.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+
+    const span = document.createElement('span');
+    span.textContent = message;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'teeny-toast-close';
+    closeBtn.setAttribute('aria-label', 'Close notification');
+    closeBtn.textContent = '\u00d7';
+
+    el.append(span, closeBtn);
+    stack.appendChild(el);
+    requestAnimationFrame(() => el.setAttribute('data-teeny-visible', 'true'));
+
+    let timer = null, remaining = duration, start = Date.now();
+    const dismiss = () => { clearTimeout(timer); el.removeAttribute('data-teeny-visible'); setTimeout(() => el.remove(), 200); };
+    const startTimer = () => { if (duration > 0) { start = Date.now(); timer = setTimeout(dismiss, remaining); } };
+    const pauseTimer = () => { if (duration > 0) { clearTimeout(timer); remaining = Math.max(0, remaining - (Date.now() - start)); } };
+
+    closeBtn.addEventListener('click', dismiss);
+    el.addEventListener('mouseenter', pauseTimer);
+    el.addEventListener('mouseleave', startTimer);
+    el.addEventListener('focusin', pauseTimer);
+    el.addEventListener('focusout', startTimer);
+    startTimer();
+    return { dismiss };
+  };
+
+  /* --------------------------------------------------------------------------
+   * 4. Lightbox / Image Viewer
+   * -------------------------------------------------------------------------- */
+  const ensureLightbox = () => {
+    if (state.lightbox && document.body.contains(state.lightbox)) return state.lightbox;
+    const lb = document.createElement('div');
+    lb.className = 'teeny-lightbox';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', 'Image viewer');
+    lb.setAttribute('hidden', '');
+    lb.setAttribute('tabindex', '-1');
+    lb.innerHTML =
+      '<button type="button" class="teeny-lightbox-btn teeny-lightbox-close" aria-label="Close image viewer">\u00d7</button>' +
+      '<button type="button" class="teeny-lightbox-btn teeny-lightbox-prev" aria-label="Previous image">\u2039</button>' +
+      '<div class="teeny-lightbox-stage"><img class="teeny-lightbox-img" alt=""></div>' +
+      '<p class="teeny-lightbox-caption"></p>' +
+      '<button type="button" class="teeny-lightbox-btn teeny-lightbox-next" aria-label="Next image">\u203a</button>';
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb || e.target.closest('.teeny-lightbox-close')) closeLightbox();
+      else if (e.target.closest('.teeny-lightbox-prev')) stepLightbox(-1);
+      else if (e.target.closest('.teeny-lightbox-next')) stepLightbox(1);
+    });
+    document.body.appendChild(lb);
+    state.lightbox = lb;
+    return lb;
+  };
+
+  const getLightboxSource = (el) => {
+    const img = el.tagName === 'IMG' ? el : el.querySelector('img');
+    return {
+      src: el.getAttribute('href') || el.getAttribute('data-src') || (img && img.src) || '',
+      caption: el.getAttribute('data-caption') || (img && img.getAttribute('alt')) || el.getAttribute('alt') || ''
+    };
+  };
+
+  const renderLightbox = () => {
+    const lb = ensureLightbox();
+    const item = state.gallery[state.galleryIndex];
+    if (!item) return;
+    const imgEl = lb.querySelector('.teeny-lightbox-img');
+    imgEl.src = item.src;
+    imgEl.alt = item.caption || 'Preview image';
+    lb.querySelector('.teeny-lightbox-caption').textContent = item.caption;
+    const multi = state.gallery.length > 1;
+    lb.querySelector('.teeny-lightbox-prev').hidden = !multi;
+    lb.querySelector('.teeny-lightbox-next').hidden = !multi;
+    if (multi) {
+      const next = state.gallery[(state.galleryIndex + 1) % state.gallery.length];
+      if (next && next.src) new Image().src = next.src;
+    }
+  };
+
+  const stepLightbox = (d) => {
+    if (state.gallery.length <= 1) return;
+    state.galleryIndex = (state.galleryIndex + d + state.gallery.length) % state.gallery.length;
+    renderLightbox();
+  };
+
+  const openLightbox = (trigger) => {
+    const group = trigger.getAttribute('data-teeny-lightbox');
+    const items = group ? Array.from(document.querySelectorAll(`[data-teeny-lightbox="${CSS.escape(group)}"]`)) : [trigger];
+    state.gallery = items.map(getLightboxSource).filter((x) => x.src);
+    state.galleryIndex = Math.max(0, items.indexOf(trigger));
+    state.lastFocus = trigger;
+    const lb = ensureLightbox();
+    renderLightbox();
+    lb.removeAttribute('hidden');
+    requestAnimationFrame(() => lb.setAttribute('data-teeny-open-state', 'true'));
+    lockScroll();
+    lb.querySelector('.teeny-lightbox-close').focus();
+  };
+
+  const closeLightbox = () => {
+    const lb = state.lightbox;
+    if (!lb || lb.hasAttribute('hidden')) return;
+    lb.removeAttribute('data-teeny-open-state');
+    lb.setAttribute('hidden', '');
+    unlockScroll();
+    if (state.lastFocus && typeof state.lastFocus.focus === 'function') {
+      state.lastFocus.focus();
+      state.lastFocus = null;
+    }
+  };
+
+  /* --------------------------------------------------------------------------
+   * 5. Accordion, 7. Dropdown, 8. Copy, 9. Alert, 10. Filter, 11. Scroll, 12. Count
+   * -------------------------------------------------------------------------- */
+  const toggleAccordion = (trigger) => {
+    const panelId = trigger.getAttribute('aria-controls');
+    const panel = panelId ? document.getElementById(panelId) : trigger.nextElementSibling;
+    if (!panel) return;
+    const willOpen = trigger.getAttribute('aria-expanded') !== 'true';
+    const root = trigger.closest('[data-teeny-accordion]');
+    if (willOpen && root && root.hasAttribute('data-teeny-single')) {
+      root.querySelectorAll('[data-teeny-accordion-trigger]').forEach((t) => {
+        if (t !== trigger) {
+          t.setAttribute('aria-expanded', 'false');
+          const p = document.getElementById(t.getAttribute('aria-controls') || '');
+          if (p) p.setAttribute('hidden', '');
+        }
+      });
+    }
+    trigger.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', '');
+  };
+
+  const closeDropdowns = (except = null) => {
+    document.querySelectorAll('[data-teeny-dropdown]').forEach((dd) => {
+      if (dd === except) return;
+      const trig = dd.querySelector('[data-teeny-dropdown-trigger]');
+      const menu = dd.querySelector('[data-teeny-dropdown-menu]');
+      if (trig) trig.setAttribute('aria-expanded', 'false');
+      if (menu) menu.setAttribute('hidden', '');
+    });
+  };
+
+  const toggleDropdown = (trigger) => {
+    const dd = trigger.closest('[data-teeny-dropdown]');
+    if (!dd) return;
+    const menu = dd.querySelector('[data-teeny-dropdown-menu]');
+    if (!menu) return;
+    const willOpen = menu.hasAttribute('hidden');
+    closeDropdowns(willOpen ? dd : null);
+    trigger.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      menu.removeAttribute('hidden');
+      const first = menu.querySelector('a,button');
+      if (first) first.focus();
+    } else {
+      menu.setAttribute('hidden', '');
+    }
+  };
+
+  const handleCopy = async (btn) => {
+    const sel = btn.getAttribute('data-teeny-copy-target');
+    const el = sel ? document.querySelector(sel) : null;
+    const text = el ? el.textContent : btn.getAttribute('data-teeny-copy') || '';
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      const orig = btn.dataset.teenyOrigLabel || btn.textContent;
+      btn.dataset.teenyOrigLabel = orig;
+      btn.textContent = btn.getAttribute('data-teeny-copied') || 'Copied!';
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => { btn.textContent = orig; }, 1600);
+    } catch {
+      toast('Unable to copy to clipboard.', { type: 'error' });
+    }
+  };
+
+  const dismissAlert = (btn) => {
+    const alertEl = btn.closest('[data-teeny-alert]');
+    if (!alertEl) return;
+    alertEl.setAttribute('hidden', '');
+    const key = alertEl.getAttribute('data-teeny-persist');
+    if (key) {
+      try { localStorage.setItem(`teeny-alert-${key}`, '1'); } catch {}
+    }
+  };
+
+  const runFilter = (input) => {
+    const sel = input.getAttribute('data-teeny-filter');
+    const list = sel ? document.querySelector(sel) : null;
+    if (!list) return;
+    const q = input.value.trim().toLowerCase();
+    const items = list.querySelectorAll('[data-teeny-filter-item]');
+    let shown = 0;
+    items.forEach((item) => {
+      const hay = `${item.getAttribute('data-keywords') || ''} ${item.textContent}`.toLowerCase();
+      const match = !q || hay.includes(q);
+      if (match) { item.removeAttribute('hidden'); shown++; }
+      else item.setAttribute('hidden', '');
+    });
+    const statusSel = input.getAttribute('data-teeny-filter-status');
+    const statusEl = statusSel ? document.querySelector(statusSel) : null;
+    if (statusEl) statusEl.textContent = `${shown} of ${items.length} shown`;
+  };
+
+  const updateCount = (field) => {
+    const outSel = field.getAttribute('data-teeny-count');
+    const out = outSel ? document.querySelector(outSel) : null;
+    if (!out) return;
+    const max = field.getAttribute('maxlength');
+    const len = field.value.length;
+    out.textContent = max ? `${len} / ${max}` : `${len} chars`;
+  };
+
+  const updateScrollWidgets = () => {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = h > 0 ? Math.min(1, Math.max(0, y / h)) : 0;
+    document.querySelectorAll('[data-teeny-progress]').forEach((bar) => {
+      bar.style.transform = `scaleX(${ratio})`;
+    });
+    document.querySelectorAll('[data-teeny-top]').forEach((btn) => {
+      if (y > 240) btn.setAttribute('data-teeny-visible', 'true');
+      else btn.removeAttribute('data-teeny-visible');
+    });
+  };
+
+  /* --------------------------------------------------------------------------
+   * ARIA Initialization Scan
+   * -------------------------------------------------------------------------- */
+  const init = (root = document) => {
+    // Modals & Drawers
+    root.querySelectorAll('[data-teeny-modal],[data-teeny-drawer]').forEach((el) => {
+      if (!el.id) el.id = uid(el.hasAttribute('data-teeny-drawer') ? 'drawer' : 'modal');
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      if (!el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) {
+        const h = el.querySelector('h1,h2,h3,h4,h5,h6');
+        if (h) { if (!h.id) h.id = uid('title'); el.setAttribute('aria-labelledby', h.id); }
+      }
+    });
+
+    root.querySelectorAll('[data-teeny-open],[data-teeny-drawer-open]').forEach((b) => {
+      const target = b.getAttribute('data-teeny-open') || b.getAttribute('data-teeny-drawer-open');
+      if (target) {
+        b.setAttribute('aria-controls', target);
+        const m = document.getElementById(target);
+        b.setAttribute('aria-expanded', String(Boolean(m && !m.hasAttribute('hidden'))));
+      }
+    });
+
+    // Tabs
+    root.querySelectorAll('[data-teeny-tabs]').forEach((c) => {
+      const tl = c.querySelector('[data-teeny-tablist]');
+      if (tl) tl.setAttribute('role', 'tablist');
+      const tabs = Array.from(c.querySelectorAll('[data-teeny-tab]')).filter((t) => t.closest('[data-teeny-tabs]') === c);
+      const panels = Array.from(c.querySelectorAll('[data-teeny-panel]')).filter((p) => p.closest('[data-teeny-tabs]') === c);
+      const active = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
+      tabs.forEach((t) => {
+        if (!t.id) t.id = uid('tab');
+        t.setAttribute('role', 'tab');
+        const p = panels.find((x) => x.getAttribute('data-teeny-panel') === t.getAttribute('data-teeny-tab'));
+        if (p) { if (!p.id) p.id = uid('panel'); p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', t.id); t.setAttribute('aria-controls', p.id); }
+      });
+      if (active) activateTab(active, false, false);
+    });
+
+    // Accordions
+    root.querySelectorAll('[data-teeny-accordion-trigger]').forEach((t) => {
+      if (!t.id) t.id = uid('acc-btn');
+      const p = t.getAttribute('aria-controls') ? document.getElementById(t.getAttribute('aria-controls')) : t.nextElementSibling;
+      if (p && p.hasAttribute('data-teeny-accordion-panel')) {
+        if (!p.id) p.id = uid('acc-p');
+        t.setAttribute('aria-controls', p.id);
+        p.setAttribute('aria-labelledby', t.id);
+        const open = t.getAttribute('aria-expanded') === 'true' || !p.hasAttribute('hidden');
+        t.setAttribute('aria-expanded', String(open));
+        if (!open) p.setAttribute('hidden', '');
+      }
+    });
+
+    // Dropdowns
+    root.querySelectorAll('[data-teeny-dropdown]').forEach((dd) => {
+      const trig = dd.querySelector('[data-teeny-dropdown-trigger]');
+      const menu = dd.querySelector('[data-teeny-dropdown-menu]');
+      if (trig && menu) {
+        if (!menu.id) menu.id = uid('menu');
+        trig.setAttribute('aria-haspopup', 'menu');
+        trig.setAttribute('aria-controls', menu.id);
+        trig.setAttribute('aria-expanded', String(!menu.hasAttribute('hidden')));
+        menu.setAttribute('role', 'menu');
+        menu.querySelectorAll('a,button').forEach((item) => item.setAttribute('role', 'menuitem'));
+      }
+    });
+
+    // Alerts
+    root.querySelectorAll('[data-teeny-alert]').forEach((al) => {
+      if (!al.hasAttribute('role')) al.setAttribute('role', 'region');
+      const key = al.getAttribute('data-teeny-persist');
+      if (key) {
+        try { if (localStorage.getItem(`teeny-alert-${key}`) === '1') al.setAttribute('hidden', ''); } catch {}
+      }
+    });
+
+    // Counters & Progress
+    root.querySelectorAll('[data-teeny-count]').forEach(updateCount);
+    root.querySelectorAll('[data-teeny-progress]').forEach((bar) => bar.setAttribute('aria-hidden', 'true'));
+    syncTabsFromHash();
+    updateScrollWidgets();
+  };
+
+  /* --------------------------------------------------------------------------
+   * Document-Level Event Delegation
+   * -------------------------------------------------------------------------- */
+  document.addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-teeny-open]');
+    if (openBtn) { e.preventDefault(); openModal(openBtn.getAttribute('data-teeny-open'), openBtn); return; }
+
+    const drawerBtn = e.target.closest('[data-teeny-drawer-open]');
+    if (drawerBtn) { e.preventDefault(); openDrawer(drawerBtn.getAttribute('data-teeny-drawer-open'), drawerBtn); return; }
+
+    const closeBtn = e.target.closest('[data-teeny-close],[data-teeny-drawer-close]');
+    if (closeBtn) { e.preventDefault(); closeOverlay(true); return; }
+
+    if (state.activeOverlay && e.target === state.activeOverlay) { closeOverlay(true); return; }
+
+    const tabBtn = e.target.closest('[data-teeny-tab]');
+    if (tabBtn) { activateTab(tabBtn, false, true); return; }
+
+    const toastBtn = e.target.closest('[data-teeny-toast]');
+    if (toastBtn) {
+      toast(toastBtn.getAttribute('data-teeny-toast'), {
+        type: toastBtn.getAttribute('data-teeny-type') || 'info',
+        duration: toastBtn.getAttribute('data-teeny-duration') || 3500
+      });
+    }
+
+    const lbTrigger = e.target.closest('[data-teeny-lightbox]');
+    if (lbTrigger) { e.preventDefault(); openLightbox(lbTrigger); return; }
+
+    const accBtn = e.target.closest('[data-teeny-accordion-trigger]');
+    if (accBtn) { toggleAccordion(accBtn); return; }
+
+    const ddTrig = e.target.closest('[data-teeny-dropdown-trigger]');
+    if (ddTrig) { e.preventDefault(); toggleDropdown(ddTrig); return; }
+    if (!e.target.closest('[data-teeny-dropdown]')) closeDropdowns();
+
+    const dismissBtn = e.target.closest('[data-teeny-dismiss]');
+    if (dismissBtn) { dismissAlert(dismissBtn); return; }
+
+    const topBtn = e.target.closest('[data-teeny-top]');
+    if (topBtn) {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
+
+    const copyBtn = e.target.closest('[data-teeny-copy],[data-teeny-copy-target]');
+    if (copyBtn) { handleCopy(copyBtn); }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.matches('[data-teeny-filter]')) runFilter(e.target);
+    if (e.target.matches('[data-teeny-count]')) updateCount(e.target);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const lbOpen = state.lightbox && !state.lightbox.hasAttribute('hidden');
+    if (e.key === 'Escape') {
+      if (lbOpen) closeLightbox();
+      else if (state.activeOverlay) closeOverlay(true);
+      else closeDropdowns();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      if (lbOpen) trapFocus(e, state.lightbox);
+      else if (state.activeOverlay) {
+        const sel = state.overlayType === 'drawer' ? '[data-teeny-drawer-panel]' : '[data-teeny-modal-content]';
+        trapFocus(e, state.activeOverlay.querySelector(sel) || state.activeOverlay);
+      }
+      return;
+    }
+
+    if (lbOpen) {
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+      return;
+    }
+
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      const target = document.querySelector('[data-teeny-filter][data-teeny-shortcut="k"]');
+      if (target) { e.preventDefault(); target.focus(); }
+      return;
+    }
+
+    const tab = e.target.closest('[data-teeny-tab]');
+    if (tab) {
+      const c = tab.closest('[data-teeny-tabs]');
+      if (!c) return;
+      const tabs = Array.from(c.querySelectorAll('[data-teeny-tab]')).filter((t) => t.closest('[data-teeny-tabs]') === c);
+      const idx = tabs.indexOf(tab);
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next !== -1) { e.preventDefault(); activateTab(tabs[next], true, true); }
+      return;
+    }
+
+    const ddMenu = e.target.closest('[data-teeny-dropdown-menu]');
+    if (ddMenu) {
+      const items = Array.from(ddMenu.querySelectorAll('a,button'));
+      const idx = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(idx + 1) % items.length]?.focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(idx - 1 + items.length) % items.length]?.focus(); }
+      return;
+    }
+
+    const acc = e.target.closest('[data-teeny-accordion-trigger]');
+    if (acc) {
+      const root = acc.closest('[data-teeny-accordion]');
+      if (!root) return;
+      const triggers = Array.from(root.querySelectorAll('[data-teeny-accordion-trigger]'));
+      const idx = triggers.indexOf(acc);
+      let next = -1;
+      if (e.key === 'ArrowDown') next = (idx + 1) % triggers.length;
+      else if (e.key === 'ArrowUp') next = (idx - 1 + triggers.length) % triggers.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = triggers.length - 1;
+      if (next !== -1) { e.preventDefault(); triggers[next].focus(); }
+    }
+  });
+
+  window.addEventListener('hashchange', syncTabsFromHash);
+  window.addEventListener('scroll', updateScrollWidgets, { passive: true });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
+  else init();
+
+  window.teenykit = window.TeenyKit = { init, openModal, closeModal, openDrawer, closeDrawer, toast, closeLightbox };
+})();
+
+
+    // Showcase page controls
+
+    document.getElementById('js-toast-btn').addEventListener('click', () => {
+      teenykit.toast('Triggered via teenykit.toast()', { type: 'info' });
+    });
+
+    document.getElementById('inject-dynamic-btn').addEventListener('click', () => {
+      document.getElementById('dynamic-target').innerHTML =
+        '<button type="button" class="btn btn-sm btn-primary" data-teeny-toast="Dynamic button works without re-init!" data-teeny-type="success">Click Dynamic Toast</button>';
+    });
+
+    document.getElementById('modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      teenykit.closeModal();
+      teenykit.toast('Subscribed successfully!', { type: 'success' });
+      e.target.reset();
+    });
+
+    // Live token customizer
+    const accentIn = document.getElementById('tok-accent');
+    const radIn = document.getElementById('tok-radius');
+    const durIn = document.getElementById('tok-duration');
+    const tokOut = document.getElementById('tok-output');
+
+    const updateTokens = () => {
+      const a = accentIn.value;
+      const r = `${radIn.value}px`;
+      const d = `${durIn.value}ms`;
+      document.documentElement.style.setProperty('--teeny-accent', a);
+      document.documentElement.style.setProperty('--teeny-radius', r);
+      document.documentElement.style.setProperty('--teeny-duration', d);
+      document.getElementById('tok-rad-val').textContent = r;
+      document.getElementById('tok-dur-val').textContent = d;
+      tokOut.textContent = `:root {\n  --teeny-accent: ${a};\n  --teeny-radius: ${r};\n  --teeny-duration: ${d};\n}`;
+    };
+
+    [accentIn, radIn, durIn].forEach((el) => el.addEventListener('input', updateTokens));
+    document.getElementById('tok-reset').addEventListener('click', () => {
+      accentIn.value = '#ff6b35';
+      radIn.value = 0;
+      durIn.value = 0;
+      document.documentElement.style.removeProperty('--teeny-accent');
+      document.documentElement.style.removeProperty('--teeny-radius');
+      document.documentElement.style.removeProperty('--teeny-duration');
+      document.getElementById('tok-rad-val').textContent = '0px';
+      document.getElementById('tok-dur-val').textContent = '0ms';
+      tokOut.textContent = `:root {\n  --teeny-accent: #ff6b35;\n  --teeny-radius: 0px;\n  --teeny-duration: 0ms;\n}`;
+    });
+  </script>
+</body>
+</html>
