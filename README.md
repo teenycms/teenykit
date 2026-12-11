@@ -4,7 +4,17 @@
 
 Drop in one CSS file and one JS file to get **13 accessible interactive components** with zero bundler, zero framework, and zero build step.
 
-*(Dokumentasi Bahasa Melayu tersedia di [`README.ms.md`](./README.ms.md).)*
+---
+
+## How to Use TeenyKit
+
+### Option 1: Via CDN (jsDelivr — Recommended)
+
+Add these two lines inside the `<head>` of your HTML file or TeenyCMS layout:
+
+```html
+<link rel="stylesheet" href="[https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.css](https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.css)">
+<script src="[https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.js](https://cdn.jsdelivr.net/gh/teenycms/TeenyKit@1.1.0/dist/teenykit.min.js)" defer></script>
 
 ---
 
