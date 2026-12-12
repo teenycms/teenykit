@@ -1,8 +1,10 @@
 # TeenyKit (Bahasa Melayu)
 
-**Pustaka UI mikro Vanilla JS & CSS tanpa kebergantungan luar (`7.40 KB` minified + gzipped) — dibina untuk [TeenyCMS](https://github.com/teenycms), laman statik, dan blog.**
+**Pustaka UI mikro Vanilla JS & CSS tanpa kebergantungan luar (`7.46 KB` minified + gzipped) — dibina untuk [TeenyCMS](https://github.com/teenycms), laman statik, dan blog.**
 
 Sertakan satu fail CSS dan satu fail JS untuk mendapatkan **13 komponen interaktif mesra aksesibiliti** tanpa bundler atau langkah binaan.
+
+**Demo langsung: [teenycms.github.io/teenykit](https://teenycms.github.io/teenykit/)**
 
 *(Primary English documentation: [`README.md`](./README.md).)*
 

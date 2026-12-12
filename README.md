@@ -1,8 +1,10 @@
 # TeenyKit
 
-**Zero-dependency, featherweight Vanilla JS & CSS UI kit (`7.40 KB` minified + gzipped) — built for [TeenyCMS](https://github.com/teenycms), static sites, and blogs.**
+**Zero-dependency, featherweight Vanilla JS & CSS UI kit (`7.46 KB` minified + gzipped) — built for [TeenyCMS](https://github.com/teenycms), static sites, and blogs.**
 
 Drop in one CSS file and one JS file to get **13 accessible interactive components** with zero bundler, zero framework, and zero build step.
+
+**Live demo: [teenycms.github.io/teenykit](https://teenycms.github.io/teenykit/)**
 
 ---
 
@@ -20,7 +22,7 @@ Drop in one CSS file and one JS file to get **13 accessible interactive componen
 <script src="dist/teenykit.min.js" defer></script>
 ```
 
-Open `demo/index.html` directly in any browser (`file://`) to explore all 13 components.
+Explore all 13 components in the [live demo](https://teenycms.github.io/teenykit/), or open `demo/index.html` directly in any browser (`file://`).
 
 ## Components & `data-teeny-*` Attributes
 
