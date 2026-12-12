@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     /* ========================================================================
-       TeenyKit v1.0.0 Core Styles (:where() low-specificity)
+       TeenyKit v1.0.1 Core Styles (:where() low-specificity)
        ======================================================================== */
     :root {
       --teeny-bg: #ffffff;
@@ -39,7 +39,7 @@
       padding: 1rem; background: var(--teeny-backdrop);
       opacity: 0; transition: opacity var(--teeny-duration) ease;
     }
-    :where([data-teeny-modal][hidden]) { display: none; }
+    [data-teeny-modal][hidden] { display: none; }
     :where([data-teeny-modal][data-teeny-open-state="true"]) { opacity: 1; }
     :where([data-teeny-modal-content]) {
       position: relative; width: 100%; max-width: 30rem;
@@ -73,7 +73,7 @@
     }
     :where([data-teeny-tab]:focus-visible) { outline: 2px solid var(--teeny-accent); outline-offset: -2px; }
     :where([data-teeny-panel]) { padding: 0.25rem 0; }
-    :where([data-teeny-panel][hidden]) { display: none; }
+    [data-teeny-panel][hidden] { display: none; }
 
     :where(.teeny-toast-stack) {
       position: fixed; right: 1rem; bottom: 1rem; z-index: calc(var(--teeny-z-base) + 20);
@@ -108,7 +108,7 @@
       padding: 1.5rem; background: var(--teeny-backdrop);
       opacity: 0; transition: opacity var(--teeny-duration) ease;
     }
-    :where(.teeny-lightbox[hidden]) { display: none; }
+    .teeny-lightbox[hidden] { display: none; }
     :where(.teeny-lightbox[data-teeny-open-state="true"]) { opacity: 1; }
     :where(.teeny-lightbox-stage) {
       position: relative; display: flex; align-items: center; justify-content: center;
@@ -154,7 +154,7 @@
       padding: 0.75rem 1rem 1rem; background: var(--teeny-bg); color: var(--teeny-fg);
       border-top: 1px solid var(--teeny-border);
     }
-    :where([data-teeny-accordion-panel][hidden]) { display: none; }
+    [data-teeny-accordion-panel][hidden] { display: none; }
 
 /* ==========================================================================
    6. Drawer / Slide-Over
@@ -174,7 +174,7 @@
   justify-content: flex-start;
 }
 
-:where([data-teeny-drawer][hidden]) {
+[data-teeny-drawer][hidden] {
   display: none;
 }
 
@@ -239,7 +239,7 @@
   right: 0;
 }
 
-:where([data-teeny-dropdown-menu][hidden]) {
+[data-teeny-dropdown-menu][hidden] {
   display: none;
 }
 
@@ -321,7 +321,8 @@
 
 :where([data-teeny-alert][data-teeny-type="success"]) { border-left-color: var(--teeny-success); }
 :where([data-teeny-alert][data-teeny-type="error"]) { border-left-color: var(--teeny-error); }
-:where([data-teeny-alert][hidden]) { display: none; }
+[data-teeny-alert][hidden] { display: none; }
+[data-teeny-filter-item][hidden] { display: none; }
 
 /* ==========================================================================
    10. Reading Progress & Back-to-Top
@@ -616,7 +617,7 @@
         <div>
           <div class="pill">
             <span class="pill-dot" aria-hidden="true"></span>
-            v1.0.0 &middot; Apache-2.0 &middot; Built for TeenyCMS
+            v1.0.1 &middot; Apache-2.0 &middot; Built for TeenyCMS
           </div>
           <h1>Tiny footprint. Zero dependencies. Accessible by default.</h1>
           <p class="sub">
@@ -628,7 +629,7 @@
           </div>
           <div class="metrics">
             <div class="metric">
-              <strong>7.40 KB</strong>
+              <strong>7.46 KB</strong>
               <span>JS + CSS gzipped</span>
             </div>
             <div class="metric">
@@ -684,7 +685,7 @@ teenykit.openModal('subscribe-modal');</pre>
         <div class="cards-3">
           <article class="card">
             <div class="card-icon" aria-hidden="true">⚡</div>
-            <h3>7.40 KB Gzipped Total</h3>
+            <h3>7.46 KB Gzipped Total</h3>
             <p>Both minified CSS and JS combined weigh less than a single thumbnail image—keeping Core Web Vitals green.</p>
           </article>
           <article class="card">
@@ -1125,7 +1126,7 @@ teenykit.openModal('subscribe-modal');</pre>
 
   <footer>
     <div class="container foot-inner">
-      <span><strong>TeenyKit v1.0.0</strong> &middot; Apache-2.0 License &middot; Companion to TeenyCMS</span>
+      <span><strong>TeenyKit v1.0.1</strong> &middot; Apache-2.0 License &middot; Companion to TeenyCMS</span>
       <div class="foot-links">
         <a href="#why">Features</a>
         <a href="#components">Components</a>
@@ -1135,10 +1136,10 @@ teenykit.openModal('subscribe-modal');</pre>
     </div>
   </footer>
 
-  <!-- TeenyKit v1.0.0 Engine -->
+  <!-- TeenyKit v1.0.1 Engine -->
   <script>
 /*!
- * TeenyKit v1.0.0 — Zero-Dependency Vanilla JS UI Kit for TeenyCMS & Static Sites
+ * TeenyKit v1.0.1 — Zero-Dependency Vanilla JS UI Kit for TeenyCMS & Static Sites
  * Declarative data-teeny-* components with built-in a11y & event delegation.
  * License: Apache-2.0
  */
@@ -1311,7 +1312,6 @@ teenykit.openModal('subscribe-modal');</pre>
     el.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
 
     const span = document.createElement('span');
-    span.textContent = message;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'teeny-toast-close';
@@ -1320,7 +1320,8 @@ teenykit.openModal('subscribe-modal');</pre>
 
     el.append(span, closeBtn);
     stack.appendChild(el);
-    requestAnimationFrame(() => el.setAttribute('data-teeny-visible', 'true'));
+    // Fill the message only after the live region is connected and empty, so screen readers announce it.
+    requestAnimationFrame(() => { span.textContent = message; el.setAttribute('data-teeny-visible', 'true'); });
 
     let timer = null, remaining = duration, start = Date.now();
     const dismiss = () => { clearTimeout(timer); el.removeAttribute('data-teeny-visible'); setTimeout(() => el.remove(), 200); };
@@ -1686,7 +1687,14 @@ teenykit.openModal('subscribe-modal');</pre>
     if (e.key === 'Escape') {
       if (lbOpen) closeLightbox();
       else if (state.activeOverlay) closeOverlay(true);
-      else closeDropdowns();
+      else {
+        // Close any open dropdown and return focus to its trigger (WAI-ARIA menu pattern).
+        const openMenu = document.querySelector('[data-teeny-dropdown] [data-teeny-dropdown-menu]:not([hidden])');
+        const dd = openMenu ? openMenu.closest('[data-teeny-dropdown]') : null;
+        closeDropdowns();
+        const trig = dd && dd.querySelector('[data-teeny-dropdown-trigger]');
+        if (trig) trig.focus();
+      }
       return;
     }
 
@@ -1748,6 +1756,12 @@ teenykit.openModal('subscribe-modal');</pre>
       else if (e.key === 'End') next = triggers.length - 1;
       if (next !== -1) { e.preventDefault(); triggers[next].focus(); }
     }
+  });
+
+  // Close an open dropdown when focus leaves it (e.g. tabbing out).
+  document.addEventListener('focusin', (e) => {
+    const openMenu = document.querySelector('[data-teeny-dropdown-menu]:not([hidden])');
+    if (openMenu && !e.target.closest('[data-teeny-dropdown]')) closeDropdowns();
   });
 
   window.addEventListener('hashchange', syncTabsFromHash);
