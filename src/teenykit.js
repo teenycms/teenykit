@@ -1,5 +1,5 @@
 /*!
- * TeenyKit v1.0.0 — Zero-Dependency Vanilla JS UI Kit for TeenyCMS & Static Sites
+ * TeenyKit v1.0.1 — Zero-Dependency Vanilla JS UI Kit for TeenyCMS & Static Sites
  * Declarative data-teeny-* components with built-in a11y & event delegation.
  * License: Apache-2.0
  */
@@ -172,7 +172,6 @@
     el.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
 
     const span = document.createElement('span');
-    span.textContent = message;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'teeny-toast-close';
@@ -181,7 +180,8 @@
 
     el.append(span, closeBtn);
     stack.appendChild(el);
-    requestAnimationFrame(() => el.setAttribute('data-teeny-visible', 'true'));
+    // Fill the message only after the live region is connected and empty, so screen readers announce it.
+    requestAnimationFrame(() => { span.textContent = message; el.setAttribute('data-teeny-visible', 'true'); });
 
     let timer = null, remaining = duration, start = Date.now();
     const dismiss = () => { clearTimeout(timer); el.removeAttribute('data-teeny-visible'); setTimeout(() => el.remove(), 200); };
@@ -547,7 +547,14 @@
     if (e.key === 'Escape') {
       if (lbOpen) closeLightbox();
       else if (state.activeOverlay) closeOverlay(true);
-      else closeDropdowns();
+      else {
+        // Close any open dropdown and return focus to its trigger (WAI-ARIA menu pattern).
+        const openMenu = document.querySelector('[data-teeny-dropdown] [data-teeny-dropdown-menu]:not([hidden])');
+        const dd = openMenu ? openMenu.closest('[data-teeny-dropdown]') : null;
+        closeDropdowns();
+        const trig = dd && dd.querySelector('[data-teeny-dropdown-trigger]');
+        if (trig) trig.focus();
+      }
       return;
     }
 
@@ -609,6 +616,12 @@
       else if (e.key === 'End') next = triggers.length - 1;
       if (next !== -1) { e.preventDefault(); triggers[next].focus(); }
     }
+  });
+
+  // Close an open dropdown when focus leaves it (e.g. tabbing out).
+  document.addEventListener('focusin', (e) => {
+    const openMenu = document.querySelector('[data-teeny-dropdown-menu]:not([hidden])');
+    if (openMenu && !e.target.closest('[data-teeny-dropdown]')) closeDropdowns();
   });
 
   window.addEventListener('hashchange', syncTabsFromHash);

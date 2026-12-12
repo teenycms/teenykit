@@ -1,5 +1,5 @@
 /*!
- * TeenyKit v1.0.0 — Zero-Dependency Vanilla CSS UI Kit for TeenyCMS & Static Sites
+ * TeenyKit v1.0.1 — Zero-Dependency Vanilla CSS UI Kit for TeenyCMS & Static Sites
  * Low-specificity :where() selectors for effortless overrides.
  * License: Apache-2.0
  */
@@ -70,7 +70,9 @@
   transition: opacity var(--teeny-duration) ease;
 }
 
-:where([data-teeny-modal][hidden]) {
+/* Hiding is deliberately higher specificity than :where() so a theme's own
+   display rules can't accidentally leave a closed/filtered element on screen. */
+[data-teeny-modal][hidden] {
   display: none;
 }
 
@@ -151,7 +153,7 @@
   padding: 0.25rem 0;
 }
 
-:where([data-teeny-panel][hidden]) {
+[data-teeny-panel][hidden] {
   display: none;
 }
 
@@ -249,7 +251,7 @@
   transition: opacity var(--teeny-duration) ease;
 }
 
-:where(.teeny-lightbox[hidden]) {
+.teeny-lightbox[hidden] {
   display: none;
 }
 
@@ -363,7 +365,7 @@
   border-top: 1px solid var(--teeny-border);
 }
 
-:where([data-teeny-accordion-panel][hidden]) { display: none; }
+[data-teeny-accordion-panel][hidden] { display: none; }
 
 /* ==========================================================================
    6. Drawer / Slide-Over
@@ -383,7 +385,7 @@
   justify-content: flex-start;
 }
 
-:where([data-teeny-drawer][hidden]) {
+[data-teeny-drawer][hidden] {
   display: none;
 }
 
@@ -448,7 +450,7 @@
   right: 0;
 }
 
-:where([data-teeny-dropdown-menu][hidden]) {
+[data-teeny-dropdown-menu][hidden] {
   display: none;
 }
 
@@ -530,7 +532,14 @@
 
 :where([data-teeny-alert][data-teeny-type="success"]) { border-left-color: var(--teeny-success); }
 :where([data-teeny-alert][data-teeny-type="error"]) { border-left-color: var(--teeny-error); }
-:where([data-teeny-alert][hidden]) { display: none; }
+[data-teeny-alert][hidden] { display: none; }
+
+/* ==========================================================================
+   11. Quick Filter
+   ========================================================================== */
+/* Filtered-out items are hidden with the hidden attribute; keep it specific
+   enough to win even when a theme gives filter items a display value. */
+[data-teeny-filter-item][hidden] { display: none; }
 
 /* ==========================================================================
    10. Reading Progress & Back-to-Top
